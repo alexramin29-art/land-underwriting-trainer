@@ -1,0 +1,654 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powered Land Underwriting Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E4E7DE;--card:#F3F4EE;--card-2:#EBEDE4;
+  --ink:#171B15;--ink-2:#4A5145;--ink-3:#78806F;
+  --rule:#C3C8B9;--rule-2:#D6DACD;
+  --ag:#54763F;--ag-soft:#DCE6D2;
+  --ind:#63478C;--ind-soft:#E1DAEC;
+  --flag:#9E3B32;--flag-soft:#EFDBD8;
+  --xl:#1F6B45;--xl-soft:#D8E8DF;
+  --disp:'Archivo',-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+ background-image:linear-gradient(var(--rule-2) 1px,transparent 1px),linear-gradient(90deg,var(--rule-2) 1px,transparent 1px);
+ background-size:28px 28px;background-position:-1px -1px}
+.shell{max-width:1280px;margin:0 auto;padding:0 20px 90px}
+.mast{padding:32px 0 18px;border-bottom:1.5px solid var(--ink)}
+.mast-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--ink-3);margin:0 0 11px}
+.mast h1{font-family:var(--disp);font-weight:700;font-size:clamp(24px,4vw,40px);letter-spacing:-.023em;line-height:1.03;margin:0;text-transform:uppercase}
+.mast h1 em{font-style:normal;color:var(--ind)}
+.mast-sub{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);margin:10px 0 0;letter-spacing:.03em}
+.track{display:flex;gap:2.5px;margin:18px 0 0;align-items:flex-end;height:22px}
+.tick{flex:1;height:7px;background:var(--rule);border:none;padding:0;cursor:pointer;border-radius:1px;transition:height .18s,background .18s}
+.tick:hover{height:13px}.tick:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tick.done{background:var(--ag)}.tick.done.late{background:var(--ind)}.tick.now{height:20px;background:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 420px;gap:34px;margin-top:30px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:1fr;gap:24px}}
+.act{font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px;margin:0 0 13px;flex-wrap:wrap}
+.act .num{background:var(--ink);color:var(--card);padding:3px 7px;border-radius:2px;font-weight:600;letter-spacing:.08em}
+.step-title{font-family:var(--disp);font-weight:700;font-size:clamp(23px,3.2vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0 0 6px}
+.step-cell{font-family:var(--mono);font-size:12px;color:var(--ind);font-weight:600;letter-spacing:.05em;margin:0 0 20px}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:16px 18px;margin:0 0 14px}
+.block-h{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 9px;display:flex;align-items:center;gap:8px}
+.block-h::before{content:'';width:16px;height:1.5px;background:var(--ink-3);flex:none}
+.block p{margin:0;font-size:15.5px;line-height:1.62}.block p+p{margin-top:9px}
+.block.quant{border-left:3px solid var(--ind)}
+.block.qual{border-left:3px solid var(--ag)}
+.block.warn{border-left:3px solid var(--flag);background:var(--flag-soft)}
+.block.warn .block-h{color:var(--flag)}.block.warn .block-h::before{background:var(--flag)}
+.block.excel{border-left:3px solid var(--xl);background:var(--xl-soft)}
+.block.excel .block-h{color:var(--xl)}.block.excel .block-h::before{background:var(--xl)}
+code,.kbd{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--rule);border-radius:2px;padding:1px 5px;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;border-radius:2px;border:1px solid;font-weight:500}
+.t-fact{background:var(--ag-soft);color:var(--ag);border-color:var(--ag)}
+.t-derived{background:var(--card-2);color:var(--ink-2);border-color:var(--rule)}
+.t-assume{background:var(--flag-soft);color:var(--flag);border-color:var(--flag)}
+.t-bench{background:var(--ind-soft);color:var(--ind);border-color:var(--ind)}
+.t-src{background:transparent;color:var(--ink-3);border-color:var(--rule);text-transform:none;letter-spacing:.02em}
+.entry{border:1.5px solid var(--ink);border-radius:3px;background:var(--card);padding:16px 18px;margin:18px 0 0}
+.entry-h{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 0 11px;font-weight:600}
+.entry-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+input,textarea,select{font-family:var(--mono);font-size:15px;padding:9px 11px;border:1px solid var(--rule);border-radius:2px;background:#fff;color:var(--ink);width:100%}
+input:focus,textarea:focus{outline:2px solid var(--ind);outline-offset:1px;border-color:var(--ind)}
+textarea{resize:vertical;min-height:120px;line-height:1.5;font-size:13px}
+.btn{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:10px 18px;border-radius:2px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--ind);border-color:var(--ind)}
+.btn:focus-visible{outline:2px solid var(--ind);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--card)}
+.btn.sm{font-size:10.5px;padding:7px 12px}
+.btn:disabled{opacity:.32;cursor:not-allowed}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.55}
+.hint b{color:var(--ink);font-weight:600}
+.feedback{font-family:var(--mono);font-size:12px;margin:11px 0 0;min-height:17px}
+.feedback.ok{color:var(--ag)}.feedback.off{color:var(--flag)}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:var(--card);padding:12px 14px;border-radius:2px;margin:10px 0 0;overflow-x:auto;white-space:nowrap}
+.result{font-family:var(--disp);font-weight:700;font-size:32px;letter-spacing:-.02em;margin:13px 0 0;color:var(--ind)}
+.result .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:block;font-weight:500;margin-bottom:2px}
+ol.todo,ul.todo{margin:0;padding-left:19px}
+ol.todo li,ul.todo li{margin:0 0 8px;font-size:15.5px;line-height:1.55}
+ol.todo li:last-child,ul.todo li:last-child{margin-bottom:0}
+.nav{display:flex;gap:10px;margin:24px 0 0;align-items:center}
+.nav .spacer{flex:1}
+.counter{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.sheet-wrap{position:sticky;top:18px}
+@media(max-width:980px){.sheet-wrap{position:static}}
+.sheet{background:var(--card);border:1.5px solid var(--ink);border-radius:3px;overflow:hidden}
+.sheet-h{background:var(--ink);color:var(--card);padding:10px 13px;font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sheet-h .live{color:var(--ag-soft);font-size:9.5px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{background:var(--card-2);border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+th.n,td.n{text-align:right}th.r,td.r{text-align:center;width:24px;color:var(--ink-3);font-size:9.5px}
+td{padding:5px 8px;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+tr.locked td{color:var(--ink-3);opacity:.38}
+tr.now td{background:#fff;box-shadow:inset 3px 0 0 var(--ink)}
+td.val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.in td.val{color:var(--ind)}tr.dv td.val{color:var(--ink)}
+tr.key td{background:var(--ag-soft)}tr.key td.val{color:var(--ag)}
+tr.hero td{background:var(--ind);color:#fff}tr.hero td.val{color:#fff;font-size:13px}
+tr.hero td.r{color:rgba(255,255,255,.55)}
+tr.bar td{background:var(--ink);color:#fff;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:6px 8px}
+tr.bar td.r{color:rgba(255,255,255,.45)}
+tr.gap td{padding:2px;background:transparent;border-bottom:none}
+tr.sens td{background:var(--card-2)}tr.sens td.val{color:var(--ind)}
+.sheet-foot{padding:8px 13px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.04em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:10px}.legend span{display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.i{background:var(--ind)}.dot.d{background:var(--ink)}
+.finale{border:1.5px solid var(--ink);border-radius:3px;background:var(--card);padding:25px;margin:32px 0 0}
+.finale h2{font-family:var(--disp);font-weight:700;font-size:25px;letter-spacing:-.02em;margin:0 0 15px;text-transform:uppercase}
+.finding{border-left:3px solid var(--ind);padding:0 0 0 16px;margin:0 0 19px}
+.finding .fh{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+.finding p{margin:0;font-size:16px;line-height:1.6}
+.pull{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.55;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:18px 0;margin:21px 0}
+/* setup screen */
+.setup{max-width:820px;margin:34px auto 0}
+.gate{background:var(--card);border:1.5px solid var(--ink);border-radius:3px;padding:26px;margin:0 0 22px}
+.gate h2{font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:-.02em;margin:0 0 12px;text-transform:uppercase}
+.gate p{margin:0 0 12px;font-size:16px}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 0}
+@media(max-width:640px){.works{grid-template-columns:1fr}}
+.works div{padding:14px 16px;border-radius:3px;font-size:14.5px;line-height:1.55}
+.works .yes{background:var(--ag-soft);border-left:3px solid var(--ag)}
+.works .no{background:var(--flag-soft);border-left:3px solid var(--flag)}
+.works h4{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 7px}
+.works .yes h4{color:var(--ag)}.works .no h4{color:var(--flag)}
+.works ul{margin:0;padding-left:17px}.works li{margin:0 0 4px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:640px){.fields{grid-template-columns:1fr}}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);margin:0 0 5px}
+.field.wide{grid-column:1/-1}
+.tabs{display:flex;gap:0;margin:0 0 18px;border-bottom:1.5px solid var(--ink)}
+.tabbtn{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border:none;background:transparent;color:var(--ink-3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabbtn.on{color:var(--ink);border-bottom-color:var(--ind)}
+.tabbtn:focus-visible{outline:2px solid var(--ind);outline-offset:-2px}
+.pane{display:none}.pane.on{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="shell">
+  <header class="mast">
+    <p class="mast-eyebrow">A practice tool for real estate students</p>
+    <h1>Underwrite a <em>land entitlement</em> deal</h1>
+    <p class="mast-sub" id="mastsub">Bring any deal where a sponsor bought raw land, changed its legal status, and sold it without building.</p>
+    <div class="track" id="track" style="display:none"></div>
+  </header>
+
+  <div id="setup" class="setup">
+    <div class="gate">
+      <h2>What this trains</h2>
+      <p>One thing, properly: the <strong>pre-development land arbitrage</strong>. A sponsor buys raw ground, spends two or three years converting it into something legally buildable — zoning, entitlements, a power position — and sells it before pouring any concrete. It is the highest-return, highest-risk corner of real estate, and almost nobody teaches it.</p>
+      <p>You will build a fourteen-row exhibit in Excel from public facts, and finish with a number most analysts never calculate: <strong>the probability of approval at which the sponsor's bet broke even.</strong></p>
+      <div class="works">
+        <div class="yes"><h4>Works for</h4><ul>
+          <li>Data center land assemblies</li>
+          <li>Industrial and logistics rezonings</li>
+          <li>Master-planned residential entitlement</li>
+          <li>Solar and battery site aggregation</li>
+          <li>Any buy-raw → entitle → sell trade</li>
+        </ul></div>
+        <div class="no"><h4>Does not work for</h4><ul>
+          <li>Stabilized acquisitions with tenants</li>
+          <li>Value-add repositioning</li>
+          <li>Build-to-hold development</li>
+          <li>Anything priced off NOI and a cap rate</li>
+        </ul></div>
+      </div>
+      <p class="hint">Those need income statements, debt service, and a waterfall — different machinery entirely. Force one through this framework and you get numbers that look fine and mean nothing.</p>
+    </div>
+
+    <div class="gate">
+      <h2>Load a deal</h2>
+      <div class="tabs">
+        <button class="tabbtn on" data-p="manual">Enter facts</button>
+        <button class="tabbtn" data-p="paste">Paste an article</button>
+        <button class="tabbtn" data-p="find">Where to find deals</button>
+      </div>
+
+      <div class="pane on" id="p-manual">
+        <div class="fields">
+          <div class="field wide"><label>Sponsor / seller</label><input id="f_sponsor" placeholder="Peterson Companies"></div>
+          <div class="field"><label>Buyer</label><input id="f_buyer" placeholder="STACK Infrastructure"></div>
+          <div class="field"><label>Site &amp; location</label><input id="f_site" placeholder="Stafford County, VA"></div>
+          <div class="field"><label>Acres</label><input id="f_acres" placeholder="504"></div>
+          <div class="field"><label>Acquisition price ($)</label><input id="f_buy" placeholder="32250000"></div>
+          <div class="field"><label>Acquisition year (start of pursuit)</label><input id="f_buyy" placeholder="2023"></div>
+          <div class="field"><label>Exit price ($)</label><input id="f_sell" placeholder="302300000"></div>
+          <div class="field"><label>Exit year</label><input id="f_selly" placeholder="2025"></div>
+          <div class="field"><label>Hold period (years)</label><input id="f_hold" placeholder="2"></div>
+          <div class="field"><label>Raw land comp if approval fails ($/acre)</label><input id="f_comp" placeholder="20000"></div>
+          <div class="field"><label>Pre-development cost ($/acre) — optional</label><input id="f_ppa" placeholder="17000"></div>
+          <div class="field wide"><label>The binary event — what had to be approved, and when</label><input id="f_event" placeholder="Board of Supervisors rezoning A-1 to M-1, September 2024"></div>
+        </div>
+        <div class="entry-row" style="margin-top:16px">
+          <button class="btn" id="go">Start the walkthrough</button>
+          <button class="btn ghost sm" id="demo">Load the worked example</button>
+        </div>
+        <p class="feedback" id="setupfb"></p>
+        <p class="hint">Only <b>acres</b>, <b>both prices</b>, and <b>hold period</b> are required. Leave the land comp blank and you'll be prompted to research it at the right moment — which is the point.</p>
+      </div>
+
+      <div class="pane" id="p-paste">
+        <p style="margin:0 0 14px">Reading the facts out of an article yourself takes about two minutes and is genuinely part of the skill — knowing which numbers matter is half of underwriting. Here is what to hunt for:</p>
+        <ul class="todo" style="margin-bottom:16px">
+          <li><b>Acreage</b> — often in the headline or first paragraph. Watch for a rezoning application covering more land than the sale conveyed.</li>
+          <li><b>Both prices.</b> The exit is usually reported; the acquisition often is not. Check county deed transfer records for the buy side.</li>
+          <li><b>Two dates.</b> When pursuit began (not just when the deed recorded) and when the sale closed.</li>
+          <li><b>The binary event.</b> What had to be approved — a rezoning, a special use permit, an interconnection agreement — and when the vote happened.</li>
+          <li><b>What was <em>not</em> built.</b> If the sponsor constructed anything, this framework is the wrong tool.</li>
+        </ul>
+        <p class="hint" style="margin:0 0 12px">If you're running this inside Claude, you can paste the article below and have the facts pulled automatically. Everywhere else this button won't work — read them off yourself and use <b>Enter facts</b>.</p>
+        <textarea id="art" placeholder="Optional — paste the full article text here."></textarea>
+        <div class="entry-row" style="margin-top:12px"><button class="btn ghost" id="parse">Try automatic extraction</button></div>
+        <p class="feedback" id="parsefb"></p>
+      </div>
+
+      <div class="pane" id="p-find">
+        <p style="margin:0 0 14px">The constraint is that <strong>both sides of the trade must be public</strong> — what they paid and what they sold for. That is rarer than you'd think, and it's the real filter on which deals you can practise with.</p>
+        <ul class="todo">
+          <li><b>County deed transfer reports.</b> Many counties in Virginia, Texas, Georgia, Ohio and Arizona publish monthly recorded sales. This is the primary source and the most reliable.</li>
+          <li><b>Local business journals and Bisnow.</b> They cover land trades that the big paywalled databases bury.</li>
+          <li><b>Planning commission agendas and minutes.</b> Rezoning approvals with dates and applicant names — this is where you find the binary event.</li>
+          <li><b>Assessor land-use values.</b> Where you'll find the raw agricultural comp for the downside case.</li>
+        </ul>
+        <p class="hint" style="margin-top:14px">Active markets worth hunting in right now: Northern and Central Virginia, Central Ohio, the Phoenix metro, North Texas, and the Atlanta exurbs.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols" id="app" style="display:none">
+    <main>
+      <p class="act"><span class="num" id="actNum"></span> <span id="actName"></span></p>
+      <h2 class="step-title" id="title"></h2>
+      <p class="step-cell" id="cellref"></p>
+      <div class="meta" id="meta"></div>
+      <div id="body"></div>
+      <div id="interact"></div>
+      <div class="nav">
+        <button class="btn ghost" id="prev">← Back</button>
+        <button class="btn" id="next">Next →</button>
+        <span class="spacer"></span>
+        <span class="counter" id="counter"></span>
+      </div>
+      <div id="finale"></div>
+    </main>
+    <aside class="sheet-wrap">
+      <div class="sheet">
+        <div class="sheet-h"><span id="sheetTitle">Your exhibit</span><span class="live" id="liveCount"></span></div>
+        <table><thead><tr><th class="r">Row</th><th>Line item</th><th class="n">Value</th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="sheet-foot">
+          <span class="legend"><span><i class="dot i"></i>typed</span><span><i class="dot d"></i>formula</span></span>
+          <span id="pct"></span>
+        </div>
+      </div>
+      <div class="entry-row" style="margin-top:12px">
+        <button class="btn ghost sm" id="restart">New deal</button>
+        <button class="btn ghost sm" id="copy">Copy build sheet</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ---------------- deal state ---------------- */
+let D=null,i=0,V={},done=new Set();
+
+const num=s=>{const n=parseFloat(String(s??"").replace(/[^0-9.\-]/g,""));return isNaN(n)?null:n;};
+const money=n=>n===null||n===undefined||isNaN(n)?"—":"$"+Math.round(n).toLocaleString();
+const fmt=(n,k)=>{
+  if(n===null||n===undefined||isNaN(n)||!isFinite(n))return"—";
+  if(k==="usd")return money(n);
+  if(k==="neg")return n<0?"("+money(Math.abs(n)).replace("$","$")+")":money(n);
+  if(k==="mult")return n.toFixed(2)+"x";
+  if(k==="pct")return(n*100).toFixed(1)+"%";
+  if(k==="yr")return n.toFixed(1);
+  return Math.round(n).toLocaleString();
+};
+
+function buildDeal(o){
+  const d={...o};
+  d.predevPerAcre=d.ppa&&d.ppa>0?d.ppa:17000;
+  d.predev=Math.round(d.acres*d.predevPerAcre);
+  d.predevLo=Math.round(d.acres*d.predevPerAcre*0.6);
+  d.predevHi=Math.round(d.acres*d.predevPerAcre*1.5);
+  d.entryPerAcre=d.buy/d.acres;
+  d.exitPerAcre=d.sell/d.acres;
+  d.grossMult=d.sell/d.buy;
+  return d;
+}
+/* narrative branches — commentary adapts to the deal's own numbers */
+const holdTalk=d=>d.hold<=2.5
+  ? `<strong>${d.hold.toFixed(1)} years is fast</strong> for an entitlement of this kind. Speed like that is rarely luck — it usually means the sponsor picked a jurisdiction that wanted the use. Find out whether neighbouring counties were tightening their rules at the same moment; if they were, jurisdiction selection was the skill being paid for here.`
+  : d.hold<=4
+  ? `<strong>${d.hold.toFixed(1)} years is a normal entitlement clock</strong> — long enough for real opposition to organise and for at least one political cycle to turn over. Ask what the sponsor was carrying through that period and whether anything nearly derailed it.`
+  : `<strong>${d.hold.toFixed(1)} years is a long hold</strong>, and duration is the enemy of return in this business. Something took time here — litigation, a referendum, a utility queue, a council that turned over. Whatever it was is the most interesting fact about the deal.`;
+const multTalk=d=>d.grossMult>=6
+  ? `A <strong>${d.grossMult.toFixed(1)}x</strong> gross land multiple is an outlier, and outliers demand an explanation. Ordinary rezonings do not do this. Something scarce was created — most often a power position, sometimes a uniquely large contiguous site.`
+  : d.grossMult>=2.5
+  ? `A <strong>${d.grossMult.toFixed(1)}x</strong> gross land multiple is a strong, credible entitlement outcome. Real value was manufactured, without needing an extraordinary story to explain it.`
+  : `A <strong>${d.grossMult.toFixed(1)}x</strong> gross land multiple is modest for an entitlement play. Once you load in cost and time, the return may be ordinary — which is itself worth knowing. Not every rezoning creates value.`;
+
+/* ---------------- steps ---------------- */
+function steps(d){
+  const S=[];
+  S.push({kind:"do",act:"SETUP",actName:"Build the frame before any numbers",
+   title:"Lay out the sheet",cell:"Rows 1–6 · columns A through E",
+   tags:[["t-src","No numbers yet"]],
+   qual:`An exhibit is a document, not a grid. Before a single figure goes in, decide what the page is: five columns, four numbered sections, a title block that identifies the transaction without anyone having to ask. <strong>Structure is what separates an exhibit from homework.</strong> Two columns of numbers reads as arithmetic; a classified, sourced, sectioned page reads as underwriting — and it is the same fourteen figures either way.`,
+   quant:`Columns D and E carry most of the credibility. <strong>D</strong> classifies every number as Public fact, Derived, Assumption, or Benchmark. <strong>E</strong> stamps its provenance. A reader can audit your entire model by reading two columns.`,
+   excel:["Column widths — right-click a column header → Column Width. <b>A = 34</b>, <b>B = 17</b>, <b>C = 9</b>, <b>D = 15</b>, <b>E = 27</b>.",
+     "<b>View ribbon → uncheck Gridlines.</b> Models are read as documents.",
+     "Select all with <span class='kbd'>⌘A</span>, set <b>Arial 10</b>, then reset A1 to 14pt bold.",
+     "<b>Never merge cells.</b> Section bars come from selecting A7:E7 and applying a fill — not Merge &amp; Center. Merged cells break references, sorting and copy-fill, and every analyst who inherits your file will curse you for them."],
+   todo:[`<b>A1</b> — <code>EXHIBIT — ${d.sponsor.toUpperCase()} → ${d.buyer.toUpperCase()}</code>`,
+     `<b>A2</b> — <code>Reconstructed Pre-Development Underwriting</code> · italic`,
+     `<b>A3</b> — <code>${d.site} · ${d.acres.toLocaleString()} acres · exited ${d.selly}</code>`,
+     `<b>Row 6</b> — headers: <code>Line Item</code> / <code>Value</code> / <code>Units</code> / <code>Basis</code> / <code>Source</code>`,
+     `<b>A7</b> — <code>I.  TRANSACTION BASIS</code>. Select A7:E7 → navy fill → white bold.`]});
+
+  S.push({row:8,cell:"B8",kind:"in",label:"Acreage",fmt:"num",act:"I",actName:"Transaction basis",
+   title:"Site acreage",tags:[["t-fact","Public fact"],["t-src","Rezoning / deed record"]],
+   qual:`Start here because acreage is the unit this asset class prices in — but it is not only a denominator. <strong>Scale is the product.</strong> Buyers at this end of the market need contiguous land, and contiguous is the hard part. A site like ${d.site} is rarely one seller; it is usually many parcels negotiated separately, most owners unaware of the full plan. One holdout in the wrong place breaks the geometry and kills the deal. That assembly work never appears in the financials, and it is a large share of what ${d.sponsor} was paid for.`,
+   quant:`Denominator for entry price per acre, exit price per acre, and the downside land value in Section III.`,
+   excel:["Type the number alone — digits only. <b>Never type units or commas into a cell.</b> A cell holds a number; formatting decides how it looks. Type <code>504 acres</code> and Excel stores text, and every formula downstream returns <span class='kbd'>#VALUE!</span>.",
+     "Format with <span class='kbd'>⌘1</span> → Custom → <code>#,##0</code>.",
+     "Units go in <b>C8</b>. That is what column C is for."],
+   answer:d.acres,typed:String(d.acres),d:"Public fact",e:"Deed / rezoning record"});
+
+  S.push({row:9,cell:"B9",kind:"in",label:"Land acquisition cost",fmt:"usd",act:"I",actName:"Transaction basis",
+   title:"Land acquisition cost",tags:[["t-fact","Public fact"],["t-src",`Acquired ~${d.buyy}`]],
+   qual:`The floor of the cost basis, and usually the only large figure that is genuinely observable. One thing to check before you trust it: <strong>was this a single closing or an assemblage?</strong> If ${d.sponsor} bought across multiple transactions and multiple years, your model is collapsing a staged deployment into one day-one outlay. That understates the return, because much of the capital was outstanding for less time than you're assuming.`,
+   quant:`Base of the gross land multiple in Section II, and the first component of total cost basis.`,
+   excel:["Digits only — no dollar sign, no commas.",
+     "Format: <span class='kbd'>⌘1</span> → Custom → <code>$#,##0</code>. Do not use the <span class='kbd'>$</span> button on the ribbon — that applies Accounting format, which floats the dollar sign to the left edge and adds phantom decimals. Custom formats give you control.",
+     "Set the font <b>blue</b>. Blue for typed inputs, black for formulas, and hold that absolutely — it is how anyone audits your model in ninety seconds."],
+   answer:d.buy,typed:String(d.buy),d:"Public fact",e:`Recorded sale, ${d.buyy}`});
+
+  S.push({row:10,cell:"B10",kind:"dv",label:"Entry price per acre",fmt:"usd",act:"I",actName:"Transaction basis",
+   title:"Entry price per acre",tags:[["t-derived","Derived"]],
+   qual:`<strong>${money(d.entryPerAcre)} an acre.</strong> That is the market's price for this ground <em>before</em> anything changed — no zoning, no approvals, no utility position. Fix it in your memory. Everything this exhibit argues is a comparison against this number.`,
+   quant:`Also your first sanity check. Had a typo put land cost in the wrong order of magnitude, this cell would look obviously wrong and you'd catch it instantly. <strong>Derived cells are quality control, not decoration.</strong>`,
+   excel:["Type <code>=B9/B8</code>. Leave the font <b>black</b> — formulas are always black.",
+     "Press <span class='kbd'>F2</span> on any formula cell to see its precedents highlighted in colour. Fastest way to confirm a reference points where you think it does.",
+     "Format <code>$#,##0</code>, and put <code>$/acre</code> in C10."],
+   f:v=>v.b9/v.b8,formula:"=B9/B8",d:"Derived",e:""});
+
+  S.push({row:11,cell:"B11",kind:"in",label:"Pre-development & carry",fmt:"usd",act:"I",actName:"Transaction basis",
+   title:"Pre-development and carry",tags:[["t-assume","Assumption"],["t-bench",`Ranged ${money(d.predevLo)}–${money(d.predevHi)}`]],
+   qual:`Here you stop reporting and start underwriting. This number is almost never public and you should not pretend otherwise. What sits in the line: land use planners and zoning counsel across the entire entitlement period, traffic and impact studies, community engagement, environmental and wetlands work, civil design, utility interconnection studies — plus property tax on land generating no income for ${d.hold.toFixed(1)} years. <strong>This is the literal cost of manufacturing an entitlement</strong>, which is the thing the buyer is paying a premium for.`,
+   quant:`Added to land to produce total basis. In Section IV you will discover something reassuring: within any plausible range, this number barely moves the answer. The assumption you are least able to source turns out to matter least.`,
+   excel:["Digits only, format <code>$#,##0</code>, font <b>blue</b>.",
+     "Put <code>Assumption</code> in <b>D11</b> — not Benchmark, not Derived. Say what it is.",
+     "Add a cell note: right-click → <b>New Note</b> (or <span class='kbd'>⇧F2</span>). Write the derivation there. Notes keep the sheet clean while the reasoning travels with the cell."],
+   answer:d.predev,typed:String(d.predev),d:"Assumption",e:"$10–25K/acre benchmark",
+   note:["Where this number comes from",`Entitlement soft costs on large sites typically run <strong>$10,000 to $25,000 per acre</strong>; this deal is modelled at <strong>${d.predevPerAcre.toLocaleString()}/acre</strong>. At ${d.acres.toLocaleString()} acres that brackets ${money(d.predevLo)} to ${money(d.predevHi)}; the midpoint of ${money(d.predev)} is pre-filled. <br><br><strong>Do not use per-acre "land development cost" figures you find online</strong> — those run $50K–$200K/acre and include grading, roads and utility installation. This sponsor did none of that. Always check whether a benchmark includes scope your deal doesn't have; it is the most common way this model gets blown up.`]});
+
+  S.push({row:12,cell:"B12",kind:"dv",label:"Total cost basis",fmt:"usd",act:"I",actName:"Transaction basis",
+   title:"Total cost basis",tags:[["t-derived","Derived"]],
+   qual:`Everything the sponsor actually had in the ground. Note how much larger it is than the land line — that premium is the entitlement manufacturing cost. In most deals of this type it is real money, and still nowhere near large enough to explain the exit. Whatever created the value, it was not spending.`,
+   quant:`The denominator of your equity multiple. Everything in Section II is measured against this cell, not against the land price — and that distinction is the whole point of the exhibit.`,
+   excel:["Type <code>=B9+B11</code>. <b>Not</b> <code>=SUM(B9:B12)</code>.",
+     "This is the most instructive trap in the sheet. <code>SUM</code> over a contiguous range looks tidier, but B10 sits inside that range and it is a <em>per-acre</em> figure. Summing it adds nonsense to your total — an error that produces no warning, no colour, nothing. It just makes the number quietly wrong.",
+     "<b>Never trust a range that contains a derived metric.</b> Add the specific cells you mean, then put a thin top border on the row to signal a subtotal."],
+   f:v=>v.b9+v.b11,formula:"=B9+B11",d:"Derived",e:""});
+
+  S.push({row:15,cell:"B15",kind:"in",label:"Exit sale price",fmt:"usd",act:"II",actName:"Exit and returns",
+   title:"Exit sale price",tags:[["t-fact","Public fact"],["t-src",`Sold ${d.selly}`]],
+   qual:`${d.sponsor} to ${d.buyer}, ${d.selly}. Before you use this number, ask where it came from. A <strong>recorded deed price</strong> is the strongest evidence in real estate. A press estimate or a broker's claim is not, and if that's all you have, say so in column E. The difference matters more than any assumption you'll make later.`,
+   quant:`Numerator of every return metric in the model.`,
+   excel:["Build the section first: <b>row 13</b> blank, <b>A14</b> = <code>II.  EXIT &amp; RETURNS</code>, navy bar across A14:E14.",
+     "Then the figure in B15. Blue font, <code>$#,##0</code>.",
+     "Copy formatting fast: click B9, hit the <b>Format Painter</b>, click B15. Double-click the paintbrush to keep it active for several cells."],
+   answer:d.sell,typed:String(d.sell),d:"Public fact",e:`Recorded sale, ${d.selly}`});
+
+  S.push({row:16,cell:"B16",kind:"dv",label:"Exit price per acre",fmt:"usd",act:"II",actName:"Exit and returns",
+   title:"Exit price per acre",tags:[["t-derived","Derived"]],
+   qual:`<strong>${money(d.exitPerAcre)} an acre</strong>, against ${money(d.entryPerAcre)} going in. Hold both numbers at once and ask what physically changed on that ground. Nothing was built. What changed was <strong>${d.event||"a legal approval"}</strong>. <em>That</em> is the transaction. Everything else is paperwork.`,
+   quant:`Compare directly to B10. This pair is the single most quotable thing in your exhibit.`,
+   excel:["<code>=B15/B8</code>.",
+     "Notice B8 sits two sections above and the reference still works — <b>a formula can point anywhere on the sheet.</b> Section bars are visual, not structural.",
+     "Select the cell and press <span class='kbd'>⌃⇧[</span> to jump to its precedents. Useful for auditing someone else's model."],
+   f:v=>v.b15/v.b8,formula:"=B15/B8",d:"Derived",e:""});
+
+  S.push({row:17,cell:"B17",kind:"dv",label:"Gross land multiple",fmt:"mult",act:"II",actName:"Exit and returns",
+   title:"Gross land multiple",tags:[["t-derived","Derived"]],
+   qual:`${multTalk(d)} It is also the number that gets quoted — and on its own it is misleading. It divides the exit by the land price and silently ignores every dollar spent manufacturing the entitlement, as though the approval arrived free. Quoting it unqualified is the mistake this exhibit exists to correct.`,
+   quant:`Keep it visible anyway. You need it on the page so the next row can correct it — showing the correction is far more persuasive than quietly presenting the right number.`,
+   excel:["<code>=B15/B9</code>.",
+     "Format: <span class='kbd'>⌘1</span> → Custom → <code>0.00\"x\"</code>. The quotes hold literal text inside a number format — the cell still calculates, it just <em>displays</em> with the x.",
+     "<b>Never write a multiple as a bare decimal.</b> Same trick works for <code>0.0\" bps\"</code> or <code>#,##0\" acres\"</code>."],
+   f:v=>v.b15/v.b9,formula:"=B15/B9",d:"Derived",e:""});
+
+  S.push({row:18,cell:"B18",kind:"key",label:"Equity multiple",fmt:"mult",act:"II",actName:"Exit and returns",
+   title:"Equity multiple",tags:[["t-derived","Derived"]],
+   qual:`The honest number — measured against everything the sponsor actually put in the ground rather than the land line alone. <strong>The spread between this and the gross multiple above is the contribution of your exhibit</strong>: the price of manufacturing an entitlement, expressed as return foregone, which nobody quoting the headline has bothered to calculate.`,
+   quant:`Exit divided by total basis. Selling costs on a land trade run under a point, so ignoring them moves nothing material — but say so in a footnote rather than leaving it unstated.`,
+   excel:["<code>=B15/B12</code>, formatted <code>0.00\"x\"</code>.",
+     "This is the headline of the exhibit, so make it read like one: <b>bold</b> the row and give A18:E18 a light fill so the eye lands there first.",
+     "Resist colour scales and icon sets. Conditional formatting on a fourteen-row exhibit reads as decoration, and decoration reads as inexperience."],
+   f:v=>v.b15/v.b12,formula:"=B15/B12",d:"Derived",e:""});
+
+  S.push({row:19,cell:"B19",kind:"in",label:"Hold period",fmt:"yr",act:"II",actName:"Exit and returns",
+   title:"Hold period",tags:[["t-derived","Derived — conservative"],["t-src",`${d.buyy} → ${d.selly}`]],
+   qual:`${holdTalk(d)}<br><br>One judgment call worth making deliberately: <strong>start the clock at pursuit, not at the first recorded deed.</strong> Options and consultants are committed months before any closing. A longer hold lowers the return — so the assumption cuts against you, and assumptions that cut against you are the easiest kind to defend.`,
+   quant:`The exponent that converts a multiple into an annual rate.`,
+   excel:["Type the number, format <code>0.0</code>.",
+     "That trailing zero is not fussiness. <code>2</code> reads as a count; <code>2.0</code> reads as a measured duration. In a document where every other figure carries precision, an unformatted integer looks like an oversight.",
+     "Put <code>years</code> in C19 and the date range in E19."],
+   answer:d.hold,typed:String(d.hold),d:"Derived",e:`${d.buyy} → ${d.selly}`});
+
+  S.push({row:20,cell:"B20",kind:"dv",label:"Annualized return",fmt:"pct",act:"II",actName:"Exit and returns",
+   title:"Annualized return",tags:[["t-derived","Derived"]],
+   qual:`Call this an <strong>annualized return. Never call it an IRR.</strong> An IRR requires dated cash flows and you deliberately collapsed the timing. If someone challenges the label you have already won: <em>I collapsed the phasing because the individual closing dates aren't public. The simplification understates the return, since capital was staged in rather than committed on day one.</em> Naming your own limitation before it is found is most of what analytical credibility is.`,
+   quant:`The geometric mean — the multiple raised to the power of one over the hold, minus one.`,
+   excel:["<code>=B18^(1/B19)-1</code>. The <span class='kbd'>^</span> is exponentiation.",
+     "The inner parentheses are load-bearing. <code>B18^1/B19</code> evaluates the power <em>first</em>, then divides — a completely different number. Excel follows standard precedence and will not warn you.",
+     "Format <code>0.0%</code>. <b>Percent format multiplies the stored value by 100.</b> Type <code>171.7</code> into a percent-formatted cell and you get 17,170% — the most common formatting error in finance."],
+   f:v=>Math.pow(v.b18,1/v.b19)-1,formula:"=B18^(1/B19)-1",d:"Derived",e:""});
+
+  S.push({row:23,cell:"B23",kind:"in",label:"Residual land if denied",fmt:"usd",act:"III",actName:"Entitlement risk",
+   title:"Residual land value if denied",tags:[["t-bench","Benchmark — go source this"],["t-src","Raw land comp"]],
+   qual:`Now the model turns around and asks a different question. Suppose the approval had failed. ${d.sponsor} owns ${d.acres.toLocaleString()} acres of raw ground, no entitlement — and now a public record showing the jurisdiction rejected the use, which <em>reduces</em> what the next buyer will pay. This is the counterfactual, and the one input you should stop and actually research: <strong>find a comparable raw land sale in the same county and cite it.</strong> Assessor land-use values work too.`,
+   quant:`Drives the entire downside case, and through it the breakeven probability — the most important output in this exhibit. If this number is invented, the payoff is invented with it.`,
+   excel:["Build the section first: <b>row 21</b> blank, <b>A22</b> = <code>III.  ENTITLEMENT RISK</code>, navy bar across A22:E22.",
+     "Figure in B23, <code>$#,##0</code>, blue font, <code>$/acre</code> in C23.",
+     "In <b>D23</b> put <code>Benchmark</code> — a different classification from Assumption. A benchmark is sourced to a comparable; an assumption is your judgment. Using the right label is itself a signal."],
+   answer:d.comp||Math.round(d.entryPerAcre*0.31),typed:String(d.comp||Math.round(d.entryPerAcre*0.31)),
+   d:"Benchmark",e:d.comp?"Raw land comp":"TO SOURCE",
+   note:["Do not skip this one",`Everything else you can defend from public record or as a disclosed range. This is the only cell that requires you to go find something — and your best finding rests on it. ${d.comp?"You entered a value at setup; confirm it traces to a real comparable sale before you publish.":"No comp was entered, so a placeholder is pre-filled. Replace it with a sourced figure."}`]});
+
+  S.push({row:24,cell:"B24",kind:"dv",label:"Loss if denied",fmt:"neg",act:"III",actName:"Entitlement risk",
+   title:"Loss if denied",tags:[["t-derived","Derived"]],
+   qual:`Sit with the shape of this. The downside is painful but <strong>bounded</strong> — land does not go to zero, you still own the ground. Set that against the upside and you have described an asymmetry, which is the precise structure of an option: <strong>capped loss, uncapped gain, resolved by one binary event on a known date.</strong>`,
+   quant:`Residual site value less total basis. Simplifying assumption: full basis is sunk before the decision, which is close to true — almost all entitlement spend happens before approval, not after.`,
+   excel:["<code>=B23*B8-B12</code>. Multiplication resolves before subtraction, so no parentheses are strictly needed — but adding them costs nothing and makes intent obvious.",
+     "Format negatives properly: <span class='kbd'>⌘1</span> → Custom → <code>$#,##0;[Red]($#,##0)</code>. The semicolon splits positive from negative.",
+     "<b>Parentheses, never a minus sign.</b> A leading hyphen is easy to miss at a glance and easy to lose in a printed PDF. Every institutional model uses parentheses."],
+   f:v=>v.b23*v.b8-v.b12,formula:"=B23*B8-B12",d:"Derived",e:""});
+
+  S.push({row:25,cell:"B25",kind:"hero",label:"Breakeven probability",fmt:"pct",act:"III",actName:"Entitlement risk",
+   title:"Breakeven probability of approval",tags:[["t-derived","Derived"],["t-src","The finding"]],
+   qual:`<strong>This is the payoff of the entire exhibit.</strong> It tells you the chance of approval the sponsor needed for this bet to be exactly fair. Then ask the real question: <em>what were the actual odds?</em> If the jurisdiction was courting the use while its neighbours closed the door, the true probability was far higher than the breakeven — and <strong>that gap is the pre-development premium.</strong> It is what converts an assertion about risk into a number.`,
+   quant:`Solve for the probability where expected value equals zero: loss divided by the sum of upside and loss. It converts a return question into a risk question — which is the question an investment committee is actually asking.`,
+   excel:["<code>=-B24/((B15-B12)-B24)</code>. Work it from the inside out: <code>(B15-B12)</code> is the upside, then subtract B24 — which is negative, so subtracting it adds. The leading minus flips B24 positive.",
+     "Nested parentheses are where models break. Click into the cell and Excel colour-matches each pair; if a closing paren highlights differently than you expect, your nesting is wrong.",
+     "Format <code>0.0%</code>. Bold the row and give it the strongest treatment on the page — this is the number the exhibit exists to produce."],
+   f:v=>-v.b24/((v.b15-v.b12)-v.b24),formula:"=-B24/((B15-B12)-B24)",d:"Derived",e:""});
+
+  S.push({kind:"do",act:"IV",actName:"Sensitivity — the differentiator",
+   title:"Test the assumption you can't source",cell:"Rows 27–30 · columns B, C, D",
+   tags:[["t-derived","Derived"],["t-src","Four cells, large payoff"]],
+   qual:`Your weakest input is pre-development cost. The strongest possible response is not to defend it harder — it is to <strong>show that it does not matter.</strong> Three columns, one formula, and you convert an admitted weakness into a demonstrated finding. This is the block a reader notices, and it is four cells of work.`,
+   quant:`Swing pre-development spend from ${money(d.predevLo)} to ${money(d.predevHi)} and watch how little the equity multiple moves. Meanwhile a modest change in exit price, or a failed approval, changes everything. <em>That contrast is the argument.</em>`,
+   excel:["<b>Row 26</b> blank. <b>A27</b> = <code>IV.  SENSITIVITY — PRE-DEVELOPMENT COST</code>, navy bar across A27:E27.",
+     "<b>B28 / C28 / D28</b> — <code>Low</code> / <code>Base</code> / <code>High</code>, centred and bold. <b>A29</b> = <code>Pre-development cost</code>, <b>A30</b> = <code>Equity multiple</code>.",
+     `<b>B29 / C29 / D29</b> — <code>${d.predevLo}</code> / <code>${d.predev}</code> / <code>${d.predevHi}</code>, blue, <code>$#,##0</code>.`,
+     "<b>B30</b> — <code>=$B$15/($B$9+B29)</code>. Then grab the fill handle at the cell's bottom-right corner and drag right to D30.",
+     "<b>This is the most important Excel lesson in the sheet.</b> The <code>$</code> signs lock B15 and B9 so they don't shift as the formula copies sideways; B29 has no locks, so it moves to C29 then D29. Press <span class='kbd'>F4</span> while editing a reference to cycle <code>B9 → $B$9 → B$9 → $B9</code>. Get anchoring wrong and copied formulas silently point at empty cells — no error, just wrong numbers."],
+   todo:["Format B30:D30 as <code>0.00\"x\"</code>",
+     "Confirm <b>C30 exactly equals B18</b> — if the base case doesn't reconcile to your headline, one of the two is wrong",
+     "Note the spread between low and high. That spread is your finding."]});
+
+  S.push({kind:"do",act:"V",actName:"Make it a document",
+   title:"Footnotes and print setup",cell:"Rows 32–34 · Page Layout",
+   tags:[["t-src","The credibility layer"]],
+   qual:`Footnotes are the strongest signal on the page. They say you know exactly where your model is soft and chose to publish it anyway. An exhibit with no caveats reads as naive or evasive; three numbered footnotes disclosing your simplifications read as someone who has sat in a room and been questioned. <strong>Volunteer your weaknesses in 8-point italic and nobody gets to discover them.</strong>`,
+   quant:`Add markers in the cells they refer to — <code>(1)</code> next to B12, <code>(2)</code> next to B11, <code>(3)</code> next to B25 — so each caveat attaches to the number it qualifies.`,
+   excel:["<b>Row 31</b> blank. Rows <b>32–34</b>, column A, Arial 8 italic grey.",
+     "Print setup: <b>Page Layout → Print Area → Set Print Area</b> with A1:E34 selected. Then <b>Page Setup → Scaling → Fit to 1 page wide by 1 tall</b>, portrait.",
+     "Check with <span class='kbd'>⌘P</span> before exporting. An exhibit that spills onto a second page has failed at the last step.",
+     "Export via <b>File → Save As → PDF</b>, not a screenshot. Vector text stays sharp."],
+   todo:["<b>(1)</b> Basis assumed fully deployed at acquisition; any staged assemblage would understate the return.",
+     "<b>(2)</b> Pre-development spend is not public. Ranged $10K–$25K per acre against entitlement soft-cost benchmarks; see Section IV.",
+     "<b>(3)</b> Breakeven probability solves for expected value of zero. Residual land value per raw land comparable."]});
+  return S;
+}
+
+/* ---------------- sheet map ---------------- */
+const SHEET=[
+ {r:7,bar:"I.  TRANSACTION BASIS"},{r:8,k:0},{r:9,k:1},{r:10,k:2},{r:11,k:3},{r:12,k:4},{gap:1},
+ {r:14,bar:"II.  EXIT & RETURNS"},{r:15,k:5},{r:16,k:6},{r:17,k:7},{r:18,k:8},{r:19,k:9},{r:20,k:10},{gap:1},
+ {r:22,bar:"III.  ENTITLEMENT RISK"},{r:23,k:11},{r:24,k:12},{r:25,k:13},{gap:1},
+ {r:27,bar:"IV.  SENSITIVITY"},
+ {r:30,sens:"lo",label:"B30  Low"},{r:30,sens:"ba",label:"C30  Base"},{r:30,sens:"hi",label:"D30  High"}
+];
+let S=[],VS=[];
+const vIdx=k=>S.indexOf(VS[k]);
+function compute(){VS.forEach((s,k)=>{if(s.f&&done.has(vIdx(k))){try{V["b"+s.row]=s.f(V)}catch(e){}}});}
+function sensVals(){
+  if(V.b15===undefined||V.b9===undefined)return{};
+  return{lo:V.b15/(V.b9+D.predevLo),ba:V.b15/(V.b9+D.predev),hi:V.b15/(V.b9+D.predevHi)};
+}
+function drawSheet(){
+  compute();const sv=sensVals(),sd=done.has(S.length-2);
+  document.getElementById("rows").innerHTML=SHEET.map(x=>{
+    if(x.gap)return`<tr class="gap"><td colspan="3"></td></tr>`;
+    if(x.bar)return`<tr class="bar"><td class="r">${x.r}</td><td colspan="2">${x.bar}</td></tr>`;
+    if(x.sens){const v=sd?sv[x.sens]:undefined;
+      return`<tr class="sens ${v!==undefined?"":"locked"}"><td class="r">${x.r}</td><td>${x.label}</td><td class="val n">${v!==undefined?fmt(v,"mult"):"·"}</td></tr>`;}
+    const s=VS[x.k],key="b"+s.row,has=done.has(vIdx(x.k))&&V[key]!==undefined;
+    const cls=[has?"filled":"locked",vIdx(x.k)===i?"now":"",has?(s.kind==="hero"?"hero":s.kind==="key"?"key":s.kind==="in"?"in":"dv"):""].filter(Boolean).join(" ");
+    return`<tr class="${cls}"><td class="r">${x.r}</td><td>${s.label}</td><td class="val n">${has?fmt(V[key],s.fmt):"·"}</td></tr>`;
+  }).join("");
+  document.getElementById("liveCount").textContent=done.size+" / "+S.length;
+  document.getElementById("pct").textContent=Math.round(done.size/S.length*100)+"%";
+}
+function drawTrack(){
+  const t=document.getElementById("track");
+  t.innerHTML=S.map((s,k)=>`<button class="tick ${done.has(k)?"done":""} ${k>=11?"late":""} ${k===i?"now":""}" data-k="${k}" aria-label="Step ${k+1}"></button>`).join("");
+  t.querySelectorAll(".tick").forEach(b=>b.onclick=()=>{i=+b.dataset.k;render();});
+}
+function render(){
+  const s=S[i];
+  document.getElementById("actNum").textContent="SECTION "+(s.act||"");
+  document.getElementById("actName").textContent=s.actName;
+  document.getElementById("title").textContent=s.title;
+  document.getElementById("cellref").textContent=s.cell||("Cell B"+s.row);
+  document.getElementById("meta").innerHTML=(s.tags||[]).map(t=>`<span class="tag ${t[0]}">${t[1]}</span>`).join("");
+  let b=`<div class="block qual"><p class="block-h">Why it matters</p><p>${s.qual}</p></div>`;
+  b+=`<div class="block quant"><p class="block-h">What it drives</p><p>${s.quant}</p></div>`;
+  if(s.excel)b+=`<div class="block excel"><p class="block-h">Excel craft</p><ul class="todo">${s.excel.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  if(s.note)b+=`<div class="block warn"><p class="block-h">${s.note[0]}</p><p>${s.note[1]}</p></div>`;
+  document.getElementById("body").innerHTML=b;
+  const box=document.getElementById("interact");
+  if(s.kind==="do"){
+    box.innerHTML=`<div class="entry"><p class="entry-h">Do this in Excel</p><ol class="todo">${s.todo.map(x=>`<li>${x}</li>`).join("")}</ol>
+      <div class="entry-row" style="margin-top:14px"><button class="btn" id="ack">Mark done</button></div>
+      <p class="feedback ${done.has(i)?"ok":""}" id="fb">${done.has(i)?"✓ Done.":""}</p></div>`;
+    document.getElementById("ack").onclick=()=>{done.add(i);const f=document.getElementById("fb");f.className="feedback ok";f.textContent="✓ Done.";drawSheet();drawTrack();drawFinale();};
+  } else if(s.kind==="dv"||s.kind==="key"||s.kind==="hero"){
+    compute();let val;try{val=s.f(V)}catch(e){}
+    const ok=val!==undefined&&!isNaN(val)&&isFinite(val);
+    box.innerHTML=`<div class="entry"><p class="entry-h">Type this into ${s.cell}</p><div class="formula">${s.formula}</div>
+      ${ok?`<p class="result"><span class="lbl">Result</span>${fmt(val,s.fmt)}</p>`:`<p class="hint">Fill the earlier cells and this will calculate.</p>`}
+      <p class="hint">Column D: <b>${s.d}</b>. Formula cells stay <b>black</b> — only typed cells get blue.</p></div>`;
+    if(ok){V["b"+s.row]=val;done.add(i);}
+  } else {
+    const key="b"+s.row,cur=done.has(i)?V[key]:"";
+    box.innerHTML=`<div class="entry"><p class="entry-h">Type this into ${s.cell}</p>
+      <div class="entry-row"><input type="text" id="inp" value="${cur!==""?cur:""}" placeholder="${s.typed}" autocomplete="off"><button class="btn" id="set">Enter</button></div>
+      <p class="hint">Plain number — no commas, no dollar sign.<br>Column D: <b>${s.d}</b> · Column E: <b>${s.e||"—"}</b></p>
+      <p class="feedback" id="fb"></p></div>`;
+    const inp=document.getElementById("inp");
+    const go=()=>{const n=num(inp.value),fb=document.getElementById("fb");
+      if(n===null){fb.className="feedback off";fb.textContent="That isn't a number yet.";return;}
+      V[key]=n;done.add(i);
+      const off=Math.abs(n-s.answer)/(s.answer||1);
+      fb.className="feedback ok";fb.textContent=off<0.001?"✓ Matches the deal record.":off<0.6?"✓ Entered — inside a defensible range.":"Entered, but well off the expected figure. Check your digits.";
+      if(off>=0.6)fb.className="feedback off";
+      drawSheet();drawTrack();drawFinale();};
+    document.getElementById("set").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go();};
+  }
+  document.getElementById("prev").disabled=i===0;
+  document.getElementById("next").disabled=i===S.length-1;
+  document.getElementById("counter").textContent=`Step ${i+1} of ${S.length}`;
+  drawSheet();drawTrack();drawFinale();
+}
+function drawFinale(){
+  const el=document.getElementById("finale");
+  if(done.size<S.length){el.innerHTML="";return;}
+  compute();const sv=sensVals();
+  const odds=V.b25>0?Math.round(1/V.b25):null;
+  el.innerHTML=`<div class="finale"><h2>What you can now say</h2>
+   <div class="finding"><p class="fh">Finding one — cost precision is noise</p>
+    <p>Swing pre-development spend across its entire plausible range and the equity multiple moves from <strong>${fmt(sv.lo,"mult")}</strong> to <strong>${fmt(sv.hi,"mult")}</strong>. The assumption you were least able to source turns out to matter least — and demonstrating that is worth more than sourcing it.</p></div>
+   <div class="finding"><p class="fh">Finding two — the deal was an option</p>
+    <p>Breakeven probability of approval is <strong>${fmt(V.b25,"pct")}</strong>${odds?` — roughly <strong>one in ${odds}</strong>`:""}, against a downside of ${fmt(V.b24,"neg")} and an upside of ${money(V.b15-V.b12)}. Capped loss, uncapped gain, resolved by one binary event on a known date.</p></div>
+   <div class="finding"><p class="fh">Finding three — correcting the headline</p>
+    <p>The gross land multiple of <strong>${fmt(V.b17,"mult")}</strong> is a price ratio on the land line. The defensible equity multiple is <strong>${fmt(V.b18,"mult")}</strong>. The spread between them is the cost of manufacturing an entitlement.</p></div>
+   <p class="pull">“${D.sponsor} needed roughly a ${odds?`one-in-${odds}`:""} chance of approval to break even. Pre-development is an options business, not a spread business — the premium is paid for retiring a binary risk, not for holding land.”</p>
+   <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:0">Before you publish: confirm <b>B23</b> traces to a real comparable sale, and state in a footnote that pre-development cost is your estimate, not the sponsor's actual spend.</p></div>`;
+}
+/* ---------------- setup ---------------- */
+document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabbtn").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+});
+const g=id=>document.getElementById(id).value.trim();
+function start(o){
+  D=buildDeal(o);S=steps(D);VS=S.filter(s=>s.row);
+  i=0;V={};done=new Set();
+  document.getElementById("setup").style.display="none";
+  document.getElementById("app").style.display="grid";
+  document.getElementById("track").style.display="flex";
+  document.getElementById("sheetTitle").textContent=D.sponsor+" → "+D.buyer;
+  document.getElementById("mastsub").textContent=`${D.site} · ${D.acres.toLocaleString()} acres · ${D.buyy}–${D.selly}`;
+  render();window.scrollTo(0,0);
+}
+document.getElementById("go").onclick=()=>{
+  const acres=num(g("f_acres")),buy=num(g("f_buy")),sell=num(g("f_sell")),hold=num(g("f_hold"));
+  const fb=document.getElementById("setupfb");
+  if(!acres||!buy||!sell||!hold){fb.className="feedback off";fb.textContent="Acres, both prices, and hold period are required.";return;}
+  if(sell<=buy){fb.className="feedback off";fb.textContent="Exit price is below acquisition — check your figures. This framework assumes value was created.";return;}
+  start({sponsor:g("f_sponsor")||"The sponsor",buyer:g("f_buyer")||"the buyer",site:g("f_site")||"the site",
+    acres,buy,sell,hold,buyy:g("f_buyy")||"acquisition",selly:g("f_selly")||"exit",
+    comp:num(g("f_comp")),ppa:num(g("f_ppa")),event:g("f_event")});
+};
+document.getElementById("demo").onclick=()=>{
+  const set={f_sponsor:"Peterson Companies",f_buyer:"STACK Infrastructure",f_site:"Stafford County, VA",
+    f_acres:"504",f_buy:"32250000",f_buyy:"2023",f_sell:"302300000",f_selly:"2025",f_hold:"2",f_comp:"20000",f_ppa:"17262",
+    f_event:"Board of Supervisors rezoning from A-1 agricultural to M-1 industrial, September 2024"};
+  Object.entries(set).forEach(([k,v])=>document.getElementById(k).value=v);
+  document.getElementById("setupfb").className="feedback ok";
+  document.getElementById("setupfb").textContent="✓ Worked example loaded — press Start.";
+};
+document.getElementById("parse").onclick=async()=>{
+  const fb=document.getElementById("parsefb"),txt=g("art");
+  if(txt.length<120){fb.className="feedback off";fb.textContent="Paste more of the article — there isn't enough here to read.";return;}
+  fb.className="feedback";fb.textContent="Reading…";
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:
+`Extract land-entitlement deal facts from this article. Respond with ONLY a JSON object, no markdown, no preamble. Keys: sponsor, buyer, site, acres (number), buy (number, acquisition price USD), buyy (year string), sell (number, exit price USD), selly (year string), hold (number, years), comp (number or null, raw land $/acre), event (string describing the approval that unlocked value). Use null for anything not stated.
+
+ARTICLE:
+${txt.slice(0,14000)}`}]})});
+    const data=await r.json();
+    const raw=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("").replace(/```json|```/g,"").trim();
+    const o=JSON.parse(raw);
+    const m={f_sponsor:o.sponsor,f_buyer:o.buyer,f_site:o.site,f_acres:o.acres,f_buy:o.buy,f_buyy:o.buyy,
+      f_sell:o.sell,f_selly:o.selly,f_hold:o.hold,f_comp:o.comp,f_event:o.event};
+    Object.entries(m).forEach(([k,v])=>{if(v!==null&&v!==undefined)document.getElementById(k).value=v;});
+    document.querySelector('.tabbtn[data-p="manual"]').click();
+    document.getElementById("setupfb").className="feedback ok";
+    document.getElementById("setupfb").textContent="✓ Facts pulled — check every one against the article before starting.";
+  }catch(e){
+    fb.className="feedback off";
+    fb.textContent="Extraction isn't available here. Read the numbers off the article and enter them manually — it takes two minutes.";
+  }
+};
+document.getElementById("prev").onclick=()=>{if(i>0){i--;render();}};
+document.getElementById("next").onclick=()=>{if(i<S.length-1){i++;render();}};
+document.getElementById("restart").onclick=()=>{
+  document.getElementById("app").style.display="none";
+  document.getElementById("track").style.display="none";
+  document.getElementById("setup").style.display="block";window.scrollTo(0,0);};
+document.getElementById("copy").onclick=()=>{
+  compute();const sv=sensVals();
+  const L=[`${D.sponsor} -> ${D.buyer} | ${D.site}`,"Row\tLine item\tValue"];
+  SHEET.forEach(x=>{
+    if(x.gap)return;
+    if(x.bar){L.push(`${x.r}\t${x.bar}\t`);return;}
+    if(x.sens){L.push(`${x.r}\t${x.label}\t${sv[x.sens]!==undefined?fmt(sv[x.sens],"mult"):""}`);return;}
+    const s=VS[x.k];L.push(`${x.r}\t${s.label}\t${V["b"+s.row]!==undefined?fmt(V["b"+s.row],s.fmt):""}`);
+  });
+  navigator.clipboard.writeText(L.join("\n")).then(()=>{
+    const b=document.getElementById("copy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy build sheet",1600);});
+};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+  if(!D)return;
+  if(e.key==="ArrowRight"&&i<S.length-1){i++;render();}
+  if(e.key==="ArrowLeft"&&i>0){i--;render();}
+});
+</script>
